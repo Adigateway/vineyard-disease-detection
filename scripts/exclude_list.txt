@@ -1,0 +1,18 @@
+# Photos that belong to NEITHER class and must be left out of the dataset.
+# Same format as esca_list.txt: <time> <seq>.
+#
+# These 5 are Esca, but they are the same vine as the 2 kept in esca_list.txt
+# (the 004521_152..004644_166 burst). Keeping all 7 would make one plant 17% of
+# the Esca class and leak the same leaf across cross-validation folds.
+# They are Esca, so they must NOT fall through into healthy/.
+
+004600 156
+004608 158
+004614 160
+004623 162
+004644 166
+
+# Session 2: shots of the MAPIR calibration target itself, not leaves.
+# Kept on disk for radiometric calibration, but they are not samples.
+234559 002
+234609 004

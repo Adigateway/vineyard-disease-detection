@@ -1,0 +1,18 @@
+# Source photographs and all derived data — far too large for git.
+# The pipeline rebuilds every one of these from Photo*/ (see README).
+Photo/
+Photo_*/
+dataset/
+
+# Trained model weights (~640 MB). Reproduce with scripts/train_resnet.py.
+*.pt
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# macOS
+.DS_Store
+._*

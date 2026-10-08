@@ -1,0 +1,77 @@
+# Esca-positive photos, transcribed from the handwritten notes.
+# Format: <time><space or dash><seq>   (leading zeros optional)
+# One line per photo. Lines starting with # are ignored.
+# Edit this file to correct the split; re-run split_dataset.py afterwards.
+
+# First Esca vine - burst of 8 shots, 004521_152 .. 004644_166.
+# NOTE: 2024_0816_004521_152.JPG is not on the card (only its RAW, 004520_151.RAW),
+# so only 7 of the 8 exist, and all 7 are the SAME vine. Keeping all of them would
+# make one plant 17% of the Esca class and leak across CV folds, so 2 were drawn at
+# random (Python random.Random(42).sample, sorted input) and the other 5 commented out.
+004553 154
+# 004600 156   (same vine, dropped by the seed-42 draw)
+# 004608 158   (same vine, dropped by the seed-42 draw)
+# 004614 160   (same vine, dropped by the seed-42 draw)
+# 004623 162   (same vine, dropped by the seed-42 draw)
+004634 164
+# 004644 166   (same vine, dropped by the seed-42 draw)
+
+004735 174
+005123 192
+005247 196
+011136 002
+011253 004
+011423 020
+012258 120
+012630 124
+012949 140
+013101 144
+013122 146
+013141 148
+013207 150
+013441 154
+013503 156
+013542 158
+013603 160
+013637 162
+013657 164
+013715 166
+013732 162
+013758 170
+013851 172
+014011 174
+014200 178
+014925 002
+014934 004
+014936 006
+015116 008
+015254 012
+020327 004
+021718 062
+021821 002
+021849 004
+022021 006
+
+# ---------------------------------------------------------------------------
+# Session 2 (2024_0831), photographed with the MAPIR calibration target.
+# One leaf per vine, so no de-duplication is needed for these.
+# Transcribed from the field notebook; no (time, seq) pair collides with
+# session 1, so a single list stays unambiguous.
+# ---------------------------------------------------------------------------
+002824 002
+003013 004
+003154 008
+003232 010
+003257 012
+003632 018
+003645 020
+003722 022
+003745 024
+003809 026
+004223 040
+004251 042
+004602 046
+004928 052
+005837 062
+005855 064
+011023 070
