@@ -96,7 +96,42 @@ from the fold model that never trained on that leaf.
 On Esca leaves, **39.6% of the response falls on discoloured tissue occupying 31% of
 the image**, and under 4% on sky. The result is not a background or lighting shortcut.
 
-### Manual cropping is not required
+### Does the near-infrared band earn its place?
+
+The camera's selling point is the extra band. The honest test is not whether the
+model works, but whether the same model would do as well without NIR. Both arms
+train on identical folds with identical seeds, so the band is the only difference;
+NIR is *replaced* rather than deleted, because ResNet's first layer needs three
+channels and changing the architecture would not be a like-for-like comparison.
+
+| ResNet-18, 4 seeds x 5 folds | Balanced accuracy | Esca F1 |
+|---|---|---|
+| **Red + Green + NIR** | **0.939 ± 0.015** | 0.923 |
+| Red + Green, NIR replaced by Green | 0.921 ± 0.011 | 0.900 |
+| Red + Green, NIR zero-filled | 0.920 ± 0.020 | 0.902 |
+
+Paired over 20 folds: **+0.018, 95% CI [−0.003, +0.039], p = 0.094, d = 0.39.**
+McNemar on the per-image majority vote: 6 images only the full model classified
+correctly, 2 only the visible model, p = 0.29.
+
+**NIR contributes little here.** The interval includes zero, so no gain is
+demonstrated — but it also stops at +0.039, which bounds how large any gain could
+be. The same question put to the classical models agrees: random forest +0.039
+(p = 0.003), best-feature threshold +0.025 (p = 0.031), logistic regression −0.008
+(null). Three model families, one small effect.
+
+The likely reason is in the labels. Vines were labelled by eye from visible
+tiger-stripe symptoms, so the ground truth is defined by what is visible. NIR can
+only help on cases where it disagrees with the eye, and by construction this
+dataset contains none.
+
+Two things this does **not** show: that NIR is useless in general, and that it
+cannot help across sessions. Both arms here are scored under cross-validation.
+The transfer setting, where illumination and senescence shift, is where band
+ratios would be expected to hold up and raw colour to drift — that test is still
+to run.
+
+### Cropping is automatic
 
 Tested in the transfer setting, averaged over four training seeds:
 
@@ -110,8 +145,9 @@ A fixed geometric crop performs the same as hand-drawn boxes — the gap is far 
 than the variation between training runs, so the claim is *no worse*, not *better*.
 But cropping itself still matters: whole frames drop to 0.684.
 
-This is what makes unattended capture possible. Without it, a rover would need a
-leaf-detection stage before any of this pipeline could be deployed.
+This is why step 5 is `autocrop.py` and the pipeline runs unattended end to end.
+Without it a rover would need a leaf-detection stage before any of this could be
+deployed; with it, the mount geometry does the work.
 
 ---
 
@@ -124,13 +160,18 @@ Photo/, Photo_2/             original camera files, never modified
   ├─ 2  dedup_triples.py     reduce repeat shots to one photo per vine
   ├─ 3  convert_to_tiff.py   unpack 12-bit RAW into 16-bit TIFF (R, G, NIR)
   ├─ 4  make_previews.py     human-viewable renderings
-  ├─ 5  crop_tool.py         MANUAL: isolate the target leaf
+  ├─ 5  autocrop.py          isolate the target region, geometrically
   ├─ 6  normalize_bands.py   cancel illumination, extract 29 features
   ├─ 7  baseline.py          classical methods + the cross-validation folds
   ├─ 8  train_resnet.py      fine-tune ResNet-18
   ├─ 9  transfer_test.py     train session 1, test session 2
   ├─ 10 gradcam.py           attention maps and their quantification
-  └─ 11 failure_analysis.py  characterise every error
+  ├─ 11 failure_analysis.py  characterise every error
+  ├─ 12 ablation_nir.py      is the NIR band doing any work? (network)
+  └─ 13 ablation_nir_features.py   the same question, classical models
+
+crop_tool.py draws boxes by hand instead of step 5. It is kept for inspecting
+individual photographs; the pipeline no longer needs it.
 ```
 
 Three stages deserve a note:
@@ -169,21 +210,22 @@ cd scripts
 ./run_pipeline.sh
 ```
 
-It checks the environment, runs the stages in order, and stops at the cropping step
-because that one needs you — it prints the command to run and picks up from stage 6
-when you run it again.
+It checks the environment and runs every stage in order. Nothing stops for input.
 
 ```
 ./run_pipeline.sh              run whatever still needs running
-./run_pipeline.sh --rebuild    wipe dataset/ and rebuild (manual crops are kept)
+./run_pipeline.sh --rebuild    wipe dataset/ and rebuild (existing crops are kept)
 ./run_pipeline.sh --from 6     start at a given stage
 ./run_pipeline.sh --only 10    run one stage
 ./run_pipeline.sh --dry-run    print the plan, run nothing
 ./run_pipeline.sh --skip-cnn   skip the stages that train a network
+
+CROP_FRAC=0.5 ./run_pipeline.sh        tighter automatic crop (default 0.6)
+ABL_SEEDS="0 1" ./run_pipeline.sh      fewer seeds in the NIR ablation
 ```
 
-Roughly: conversion 5 min, cropping ~10 s per image of your time, ResNet training
-15 min per input variant, everything else under a minute. Uses Apple-silicon GPU or
+Roughly: conversion 5 min, cropping seconds, ResNet training 15 min per input
+variant, the NIR ablation 30 min, everything else under a minute. Uses Apple-silicon GPU or
 CUDA automatically, otherwise CPU.
 
 ---
@@ -280,9 +322,10 @@ anything.
 ## Repository layout
 
 ```
-scripts/        the eleven pipeline stages, the runner, and the label lists
+scripts/        the pipeline stages, the runner, and the label lists
 results/        features, fold assignment, and every result file
 docs/images/    figures used in this README
+GPS_testing/    georeferencing the predictions onto a field map
 README.md
 ```
 

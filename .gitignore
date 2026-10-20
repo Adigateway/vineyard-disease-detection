@@ -16,3 +16,9 @@ venv/
 # macOS
 .DS_Store
 ._*
+
+# Word lock/recovery files
+~$*
+
+# Field photographs for the GPS map (2.1 GB)
+GPS_testing/photos/

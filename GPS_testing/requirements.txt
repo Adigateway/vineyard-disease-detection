@@ -1,0 +1,4 @@
+folium>=0.17
+pandas
+numpy
+Pillow
